@@ -2,7 +2,9 @@
 
 ## 1. Voiceover Options
 1. **Built-in Free Neural TTS (`core/audio/tts_align.py`)**:
-   - Uses `edge-tts` (`en-US-ChristopherNeural`, `en-US-AriaNeural`, `zh-CN-YunxiNeural`, `zh-CN-XiaoxiaoNeural`) with word-boundary timestamp extraction to output `48kHz` stereo WAV + aligned `captions.json` + `.srt`.
+   - English uses local **Kokoro-82M** first (no network, no API key) when its Python 3.10–3.12 environment exists (`KOKORO_PYTHON`, default `~/.cache/doorlessai/kokoro-venv/bin/python`, with `kokoro` + `soundfile` installed). Default voices: `am_michael` (`--lang en`), `af_heart` (`--lang en-female`); pass any Kokoro voice with `--voice` (e.g. `bf_emma`, `bm_george`), or force an engine with `--engine kokoro|edge-tts`. Word timestamps drive the same `captions.json` + `.srt`.
+   - Check `"engine"` in the output: `offline-fallback` means the voice track is SILENT (timing only) and must not ship.
+   - Otherwise uses `edge-tts` (`en-US-ChristopherNeural`, `en-US-AriaNeural`, `zh-CN-YunxiNeural`, `zh-CN-XiaoxiaoNeural`) with word-boundary timestamp extraction to output `48kHz` stereo WAV + aligned `captions.json` + `.srt`.
    - Automatically falls back to offline local synthesis (`say` on macOS or WPM-paced silent timing cues) when offline.
 2. **Bring Your Own Voiceover**:
    - Pass any recorded `.wav` or `.mp3` directly to `mix_master.py --voice <path>`.
