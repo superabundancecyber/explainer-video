@@ -9,9 +9,13 @@ Writes a 24 kHz mono WAV and a JSON file: {"duration": s, "words": [{"text", "st
 
 import argparse
 import json
+import os
 import string
 import warnings
 
+# Fetch voice files over plain HTTPS: Hugging Face's Xet transfer uses hosts that
+# restricted networks often block, and then a first-time voice download hangs.
+os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
 warnings.filterwarnings("ignore")
 
 SAMPLE_RATE = 24000
