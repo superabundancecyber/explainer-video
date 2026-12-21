@@ -1,0 +1,946 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bible Quiz</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+</head>
+<body>
+<script type="module">
+// Bible Quiz template (bible-quiz-shorts skill). Everything that changes per quiz lives in
+// quiz.json (questions, countdown, optional hook override) and out/captions.json (narration
+// timing written by make_quiz.py). The look comes from brand.json. Edit those, not this file.
+import { ExplainerStage } from "/core/runtime/stage.js";
+import { TAU, clamp, lerp, smoothstep } from "/core/runtime/motion.js";
+import { THREE, createPhysicalWorld, PhysicalMaterials } from "/core/runtime/physical-world.js";
+
+const [quiz, brand, voice] = await Promise.all(
+  ["quiz.json", "brand.json", "out/captions.json"].map((u) => fetch(u).then((r) => r.json())),
+);
+const TL = voice.timeline;
+const DUR = Math.ceil(voice.duration * 10) / 10;
+const CD = quiz.countdown; // seconds on the clock for every question
+const C = brand.colors;
+const LETTERS = brand.letters;
+
+const QUIZ = quiz.questions.map((q) => ({
+  q: q.question,
+  choices: q.choices,
+  win: q.answer,
+  title: q.answer_text,
+  line: q.quote ? `“${q.quote}”` : q.explain || "",
+  quote: !!q.quote,
+  ref: q.quote ? `${q.ref} (${brand.translation.code})` : q.ref,
+  art: q.art || null,
+  artCount: q.art_count ?? null,
+}));
+const NQ = QUIZ.length;
+// Start time of a narrated word inside one segment, or a fallback when the wording was overridden.
+function W(seg, key, fallback, nth = 0) {
+  const hits = voice.words.filter((w) => w.seg === seg && w.text.toLowerCase().replace(/[^a-z0-9]/g, "") === key);
+  return hits[nth] ? hits[nth].start : fallback;
+}
+const PRE = 0.45; // a block opens this long before its narration starts
+const blocks = QUIZ.map((qz, i) => {
+  const k = i + 1;
+  const next = i < NQ - 1 ? TL[`q${k + 1}`].start : TL.outro.start;
+  const R = TL[`cd${k}`].end;
+  // sc < 1 speeds the reveal up when make_quiz.py had to shorten the hold to stay under 90 s,
+  // so the proof card still gets most of the time on screen.
+  const sc = clamp(0.6 + 0.4 * (next - R - 2.6), 0.6, 1);
+  return { ...qz, i, b0: TL[`q${k}`].start - PRE, b1: next - PRE, cd0: TL[`cd${k}`].start, R, sc };
+});
+const HOOK_END = blocks[0].b0;
+const OUT0 = TL.outro.start - PRE;
+
+function blockAt(t) {
+  if (t < HOOK_END) return { kind: "hook", b0: 0, b1: HOOK_END };
+  if (t >= OUT0) return { kind: "outro", b0: OUT0, b1: DUR + 1 };
+  return { kind: "q", ...blocks.find((b) => t >= b.b0 && t < b.b1) };
+}
+// Text of one block fades fully out before the next block's text fades in.
+const blockAlpha = (t, b) => smoothstep(b.b0, b.b0 + 0.35, t) * (1 - smoothstep(b.b1 - 0.4, b.b1 - 0.05, t));
+
+// Beats after the clock runs out (R): quick reveal so 7-10 questions fit in 90 s.
+const phase = (t, b) => {
+  const s = b.sc || 1;
+  const close = 1 - smoothstep(b.b1 - 0.8, b.b1 - 0.15, t);
+  return {
+    lift: smoothstep(b.R, b.R + 0.5 * s, t) * close,
+    open: smoothstep(b.R + 0.25 * s, b.R + 0.95 * s, t) * close,
+    emerge: smoothstep(b.R + 0.6 * s, b.R + 1.4 * s, t) * close,
+    rowsOut: smoothstep(b.R + 0.65 * s, b.R + 0.9 * s, t),
+    card: smoothstep(b.R + 0.9 * s, b.R + 1.25 * s, t) * (1 - smoothstep(b.b1 - 0.45, b.b1 - 0.1, t)),
+    shift: smoothstep(b.R + 0.6 * s, b.R + 1.3 * s, t) * close,
+  };
+};
+
+// ---------------------------------------------------------------------------
+// Sound (brand.sfx)
+// ---------------------------------------------------------------------------
+const ev = (t, sfx, gain, pan = 0) => ({ t: Math.max(0, t), sfx, gain, pan });
+const S = brand.sfx;
+const hookChip1 = W("hook", "seconds", TL.hook.start + 1.6) - 0.35;
+const hookChip2 = W("hook", "keep", TL.hook.start + 2.6) - 0.1;
+const THEME_AT = TL.hook.start + 0.75; // theme chip lands just after the subtitle
+const events = [ev(0.3, "stamp", 0.5), ev(hookChip1, "pop", 0.4), ev(hookChip2, "pop", 0.4)];
+if ((quiz.hook || {}).theme ?? quiz.theme) events.push(ev(THEME_AT, "pop", 0.3));
+for (const b of blocks) {
+  events.push(ev(b.b0, ...S.questionIn));
+  for (let k = 0; k < CD; k++) events.push(k === CD - 1 ? ev(b.cd0 + k, ...S.lastTick) : ev(b.cd0 + k, ...S.tick));
+  if (CD >= 4) events.push(ev(b.cd0 + CD - 2.4, "riser", 0.28));
+  for (const [name, gain] of S.timesUp) events.push(ev(b.R, name, gain));
+  events.push(ev(b.R + 0.25 * b.sc, ...S.lid));
+  events.push(ev(b.R + 0.6 * b.sc, ...S.orb));
+  events.push(ev(b.R + 0.9 * b.sc, ...S.card));
+}
+events.push(ev(OUT0, "whoosh", 0.45));
+for (let k = 0; k < 3; k++) events.push(ev(OUT0 + 0.9 + k * 0.18, "pop", 0.38, -0.3 + k * 0.3));
+events.push(ev(OUT0 + 1.6, "chime", 0.4));
+
+const cues = voice.cues.map((c) => ({ start: c.start, end: c.end, text: c.text }));
+const st = new ExplainerStage({
+  id: quiz.id || "bible-quiz",
+  title: quiz.title || brand.series,
+  duration: DUR,
+  fps: 30,
+  bg: C.paper,
+  captions: cues,
+  chapters: [
+    { start: 0, end: HOOK_END, title: "Hook" },
+    ...blocks.map((b) => ({ start: b.b0, end: b.b1, title: `Question ${b.i + 1}` })),
+    { start: OUT0, end: DUR, title: "Score" },
+  ],
+  events,
+});
+st.meta.bgm = brand.music;
+st.meta.narration = voice.words.map((w) => w.text).join(" ");
+Object.defineProperties(st, { width: { get: () => st.W }, height: { get: () => st.H } });
+
+const INK = C.ink, INK2 = C.inkSoft, BLUE = C.blue, AMBER = C.amber, GREEN = C.green, CARD = C.card;
+const SANS = `${brand.fonts.body}, sans-serif`;
+const SERIF = `"${brand.fonts.scripture}", ${brand.fonts.scriptureFallback}`;
+const ctx = st.ctx;
+
+// ---------------------------------------------------------------------------
+// The physical set: a brass metronome and three lettered porcelain vessels.
+// ---------------------------------------------------------------------------
+const world = createPhysicalWorld("gallery-daylight", { shadowSpan: 7 });
+const { scene, camera } = world;
+function part(geometry, material, x, y, z, parent = scene) {
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.position.set(x, y, z);
+  mesh.castShadow = mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+const block = (w, h, d, mat, x, y, z, parent) => part(new THREE.BoxGeometry(w, h, d), mat, x, y, z, parent);
+function turned(profile, mat, x, y, z, parent) {
+  return part(new THREE.LatheGeometry(profile.map(([r, h]) => new THREE.Vector2(r, h)), 64), mat, x, y, z, parent);
+}
+const brass = PhysicalMaterials.brushedMetal("#B38947", 0.87, 0.3);
+const bright = PhysicalMaterials.brushedMetal("#F1C56B");
+const enamel = PhysicalMaterials.matteCeramic("#24477C");
+const ceramic = PhysicalMaterials.matteCeramic("#F6F0E4");
+const plinths = ["#1E293B", "#2563EB", "#D97706"].map((c) => PhysicalMaterials.stone(c));
+const gold = PhysicalMaterials.brushedMetal("#FFBC38");
+gold.emissive.set("#F9A126");
+
+const ensemble = new THREE.Group();
+ensemble.scale.setScalar(1.5);
+scene.add(ensemble);
+
+const vessels = LETTERS.map((letter, index) => {
+  const station = new THREE.Group();
+  ensemble.add(station);
+  const height = [1.34, 1.74, 1.08][index];
+  turned([[0.01, 0], [0.78, 0], [0.84, 0.06], [0.84, 0.15], [0.78, 0.19],
+    [0.78, height - 0.1], [0.83, height - 0.065], [0.83, height], [0.01, height]], plinths[index], 0, 0, 0, station);
+  const piston = part(new THREE.CylinderGeometry(0.39, 0.39, 1, 48), brass, 0, height, 0, station);
+  const box = new THREE.Group();
+  station.add(box);
+  block(1.32, 0.12, 1.32, ceramic, 0, 0.06, 0, box);
+  block(1.32, 1.02, 0.12, ceramic, 0, 0.63, 0.6, box);
+  block(1.32, 1.02, 0.12, ceramic, 0, 0.63, -0.6, box);
+  for (const side of [-1, 1]) block(0.12, 1.02, 1.08, ceramic, side * 0.6, 0.63, 0, box);
+  const hinge = new THREE.Group();
+  hinge.position.set(0, 1.15, -0.6);
+  box.add(hinge);
+  block(1.35, 0.13, 1.35, ceramic, 0, 0.068, 0.6, hinge);
+  block(1.28, 0.024, 1.28, brass, 0, 0, 0.6, hinge);
+  const pin = part(new THREE.CylinderGeometry(0.073, 0.073, 1.19, 24), brass, 0, 0, 0, hinge);
+  pin.rotation.z = Math.PI / 2;
+  // Fired transfer lettering on the porcelain front.
+  const decal = document.createElement("canvas");
+  decal.width = decal.height = 192;
+  const g = decal.getContext("2d");
+  g.font = "800 150px Inter, sans-serif";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillStyle = "#233E6B";
+  g.fillText(letter, 96, 106);
+  const map = new THREE.CanvasTexture(decal);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const label = part(new THREE.PlaneGeometry(0.78, 0.78),
+    new THREE.MeshStandardMaterial({ map, transparent: true, depthWrite: false }), 0, 0.59, 0.665, box);
+  label.castShadow = false;
+  const prize = part(new THREE.SphereGeometry(0.42, 64, 40), gold, 0, 0.58, 0, box);
+  const glow = new THREE.PointLight(0xffb83b, 0, 3);
+  prize.add(glow);
+  return { station, height, box, piston, hinge, prize, glow };
+});
+
+const clock = new THREE.Group();
+ensemble.add(clock);
+function housing(w0, w1, d0, d1, h, mat, y) {
+  const geom = new THREE.BoxGeometry(1, 1, 1);
+  const pos = geom.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const top = pos.getY(i) > 0;
+    pos.setXYZ(i, pos.getX(i) * (top ? w1 : w0), (pos.getY(i) + 0.5) * h, pos.getZ(i) * (top ? d1 : d0));
+  }
+  geom.computeVertexNormals();
+  return part(geom, mat, 0, y, 0, clock);
+}
+block(1.02, 0.11, 0.86, enamel, 0, 0.065, 0, clock);
+housing(1.01, 0.25, 0.82, 0.31, 1.93, brass, 0.12);
+const face = housing(0.78, 0.15, 0.01, 0.01, 1.63, enamel, 0.23);
+face.rotation.x = -0.132;
+face.position.z = 0.409;
+for (let i = 0; i < 10; i++) {
+  const y = 0.51 + i * 0.14;
+  block(i % 3 === 0 ? 0.22 : 0.115, 0.018, 0.014, bright, 0, y, 0.425 - (y - 0.23) * 0.132, clock);
+}
+const pendulum = new THREE.Group();
+pendulum.position.set(0, 0.39, 0.465);
+clock.add(pendulum);
+block(0.057, 1.65, 0.045, bright, 0, 0.76, 0, pendulum);
+block(0.24, 0.23, 0.13, brass, 0, 1.1, 0.045, pendulum);
+const axle = part(new THREE.CylinderGeometry(0.085, 0.085, 0.12, 32), bright, 0, 0, 0.04, pendulum);
+axle.rotation.x = Math.PI / 2;
+
+
+// ---------------------------------------------------------------------------
+// 2D type and paper-card toolkit
+// ---------------------------------------------------------------------------
+function rr(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+}
+function panel(x, y, w, h, a, { fill = CARD, r = 26, stroke = "rgba(20,22,28,0.10)", shadow = true } = {}) {
+  ctx.save();
+  ctx.globalAlpha *= a;
+  if (shadow) {
+    ctx.shadowColor = "rgba(40,30,10,0.16)";
+    ctx.shadowBlur = 34;
+    ctx.shadowOffsetY = 10;
+  }
+  rr(x, y, w, h, r);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.shadowColor = "transparent";
+  if (stroke) {
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = stroke;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+function text(str, x, y, o) {
+  return st.drawText(str, x, y, { family: SANS, color: INK, baseline: "middle", ...o });
+}
+function wrapLines(str, maxW, size, o = {}) {
+  ctx.save();
+  ctx.font = `${o.style || "normal"} ${o.weight || 800} ${size}px ${o.family || SANS}`;
+  const lines = [];
+  let cur = "";
+  for (const word of str.split(" ")) {
+    const test = cur ? `${cur} ${word}` : word;
+    if (ctx.measureText(test).width > maxW && cur) {
+      lines.push(cur);
+      cur = word;
+    } else cur = test;
+  }
+  lines.push(cur);
+  ctx.restore();
+  return lines;
+}
+// Word wrap with registered lines; returns the y below the last line.
+function wrapped(str, x, y, maxW, size, lh, o = {}) {
+  ctx.save();
+  ctx.font = `${o.style || "normal"} ${o.weight || 800} ${size}px ${o.family || SANS}`;
+  const lines = [];
+  let cur = "";
+  for (const word of str.split(" ")) {
+    const test = cur ? `${cur} ${word}` : word;
+    if (ctx.measureText(test).width > maxW && cur) {
+      lines.push(cur);
+      cur = word;
+    } else cur = test;
+  }
+  lines.push(cur);
+  ctx.restore();
+  lines.forEach((ln, i) => text(ln, x, y + i * lh, { size, weight: 800, baseline: "top", maxWidth: maxW, ...o }));
+  return y + lines.length * lh;
+}
+
+
+// ---- Story art --------------------------------------------------------------
+function artFish(cx, cy, s, k) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(s, s);
+  // Waves
+  ctx.strokeStyle = "rgba(37,99,235,0.35)";
+  ctx.lineWidth = 4;
+  for (let r = 0; r < 2; r++) {
+    ctx.beginPath();
+    for (let x = -230; x <= 230; x += 6) ctx.lineTo(x, 78 + r * 16 + 6 * Math.sin(x * 0.05 + r * 2));
+    ctx.stroke();
+  }
+  const sw = 0.06 * Math.sin(k * 6);
+  ctx.rotate(sw);
+  // Tail
+  ctx.fillStyle = "#1E3A8A";
+  ctx.beginPath();
+  ctx.moveTo(120, 0);
+  ctx.lineTo(205, -58);
+  ctx.quadraticCurveTo(185, 0, 205, 58);
+  ctx.closePath();
+  ctx.fill();
+  // Body
+  ctx.beginPath();
+  ctx.ellipse(-10, 0, 150, 72, 0, 0, TAU);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(-30, -66);
+  ctx.quadraticCurveTo(10, -112, 60, -60);
+  ctx.fill();
+  // Belly window with Jonah inside
+  ctx.fillStyle = "#FDF6E3";
+  ctx.beginPath();
+  ctx.ellipse(10, 8, 62, 40, 0, 0, TAU);
+  ctx.fill();
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 4;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.arc(10, -10, 9, 0, TAU);
+  ctx.moveTo(10, -1); ctx.lineTo(10, 22);
+  ctx.moveTo(10, 6); ctx.lineTo(-8, -6);
+  ctx.moveTo(10, 6); ctx.lineTo(28, -6);
+  ctx.moveTo(10, 22); ctx.lineTo(0, 38);
+  ctx.moveTo(10, 22); ctx.lineTo(20, 38);
+  ctx.stroke();
+  // Eye and mouth
+  ctx.fillStyle = "#FFFFFF";
+  ctx.beginPath();
+  ctx.arc(-110, -20, 13, 0, TAU);
+  ctx.fill();
+  ctx.fillStyle = INK;
+  ctx.beginPath();
+  ctx.arc(-113, -20, 6, 0, TAU);
+  ctx.fill();
+  ctx.strokeStyle = "#FDF6E3";
+  ctx.beginPath();
+  ctx.moveTo(-158, 14);
+  ctx.quadraticCurveTo(-130, 26, -104, 18);
+  ctx.stroke();
+  ctx.restore();
+}
+function artGifts(cx, cy, s, k) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(s, s);
+  const pop = (i) => smoothstep(i * 0.18, i * 0.18 + 0.3, k);
+  // Gold: stacked coins
+  ctx.save();
+  ctx.translate(-170, 40);
+  ctx.scale(pop(0), pop(0));
+  for (let i = 0; i < 5; i++) {
+    ctx.fillStyle = i % 2 ? "#E8A93A" : "#F6C453";
+    ctx.beginPath();
+    ctx.ellipse(0, -i * 16, 52, 16, 0, 0, TAU);
+    ctx.fill();
+    ctx.strokeStyle = "#B7791F";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+  ctx.restore();
+  // Frankincense: bowl with rising smoke
+  ctx.save();
+  ctx.translate(0, 40);
+  ctx.scale(pop(1), pop(1));
+  ctx.strokeStyle = "rgba(90,94,107,0.55)";
+  ctx.lineWidth = 5;
+  ctx.lineCap = "round";
+  for (let i = 0; i < 2; i++) {
+    ctx.beginPath();
+    for (let y = -30; y > -130; y -= 4) ctx.lineTo(-14 + i * 28 + 12 * Math.sin(y * 0.07 + k * 8 + i * 2), y);
+    ctx.stroke();
+  }
+  ctx.fillStyle = "#8B5E34";
+  ctx.beginPath();
+  ctx.moveTo(-60, -30);
+  ctx.quadraticCurveTo(0, 50, 60, -30);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "#6B4423";
+  ctx.fillRect(-22, 12, 44, 14);
+  ctx.restore();
+  // Myrrh: flask
+  ctx.save();
+  ctx.translate(170, 40);
+  ctx.scale(pop(2), pop(2));
+  ctx.fillStyle = "#9F1239";
+  ctx.beginPath();
+  ctx.moveTo(-16, -110);
+  ctx.lineTo(16, -110);
+  ctx.lineTo(16, -70);
+  ctx.quadraticCurveTo(58, -50, 48, 0);
+  ctx.quadraticCurveTo(40, 26, 0, 26);
+  ctx.quadraticCurveTo(-40, 26, -48, 0);
+  ctx.quadraticCurveTo(-58, -50, -16, -70);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "#F6C453";
+  ctx.fillRect(-20, -122, 40, 16);
+  ctx.fillStyle = "rgba(255,255,255,0.35)";
+  ctx.beginPath();
+  ctx.ellipse(-20, -22, 8, 22, 0.3, 0, TAU);
+  ctx.fill();
+  ctx.restore();
+  ctx.restore();
+}
+function sheep(x, y, r, wool, face) {
+  const puffs = [[-0.45, -0.2], [0, -0.42], [0.45, -0.2], [-0.3, 0.25], [0.3, 0.25], [0, 0]];
+  // Legs, then an outlined fleece so white wool reads on the cream card.
+  ctx.strokeStyle = face;
+  ctx.lineWidth = Math.max(2, r * 0.14);
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  for (const lx of [-0.4, -0.12, 0.18, 0.45]) { ctx.moveTo(x + lx * r, y + 0.4 * r); ctx.lineTo(x + lx * r, y + 0.95 * r); }
+  ctx.stroke();
+  for (const [fill, grow] of [["#A8A092", 0.09], [wool, 0]]) {
+    ctx.fillStyle = fill;
+    for (const [dx, dy] of puffs) {
+      ctx.beginPath();
+      ctx.arc(x + dx * r, y + dy * r, r * (0.55 + grow), 0, TAU);
+      ctx.fill();
+    }
+  }
+  ctx.fillStyle = face;
+  ctx.beginPath();
+  ctx.ellipse(x - r * 0.95, y - r * 0.05, r * 0.36, r * 0.3, 0, 0, TAU);
+  ctx.fill();
+}
+function artAnimals(x0, cy, w, s, k, a) {
+  const r = 22 * s;
+  const cols = 7, gap = r * 2.55;
+  const gx = x0 + r * 1.4;
+  for (let i = 0; i < 14; i++) {
+    const p = smoothstep(i * 0.035, i * 0.035 + 0.18, k);
+    if (p <= 0) continue;
+    const c = i % cols, row = Math.floor(i / cols);
+    ctx.save();
+    ctx.globalAlpha *= a * p;
+    sheep(gx + c * gap, cy - r * 1.3 + row * r * 2.5 - (1 - p) * 14, r, "#FFFFFF", INK);
+    ctx.restore();
+  }
+  // Divider, then the single unclean pair
+  const dx = gx + cols * gap + r * 0.2;
+  ctx.save();
+  ctx.globalAlpha *= a;
+  ctx.strokeStyle = "rgba(20,22,28,0.15)";
+  ctx.lineWidth = 3;
+  ctx.setLineDash([8, 8]);
+  ctx.beginPath();
+  ctx.moveTo(dx, cy - r * 2.6);
+  ctx.lineTo(dx, cy + r * 2.4);
+  ctx.stroke();
+  ctx.restore();
+  const p2 = smoothstep(0.55, 0.75, k);
+  for (let i = 0; i < 2; i++) {
+    ctx.save();
+    ctx.globalAlpha *= a * p2;
+    sheep(dx + r * 2.1 + i * gap, cy, r, "#B9B4AA", "#57534E");
+    ctx.restore();
+  }
+  const ly = cy + r * 2.4 + 22 * s;
+  text("Clean: 7 pairs", gx - r, ly, { size: 26 * Math.max(1, s * 0.9), weight: 800, color: GREEN, alpha: a, baseline: "top" });
+  text("Not clean: 1 pair", dx + r * 0.6, ly, { size: 26 * Math.max(1, s * 0.9), weight: 800, color: INK2, alpha: a * p2, baseline: "top" });
+  return dx + r * 2.1 + gap + r * 1.4 - x0;
+}
+
+function artFruit(cx, cy, s, k, a) {
+  const pop = smoothstep(0, 0.35, k);
+  ctx.save();
+  ctx.globalAlpha *= a * pop;
+  ctx.translate(cx, cy);
+  ctx.scale(s * (0.85 + 0.15 * pop), s * (0.85 + 0.15 * pop));
+  // An unnamed fruit: dashed outline, a stem, a leaf, and a question mark.
+  ctx.setLineDash([12, 10]);
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = "#9A8F7C";
+  ctx.fillStyle = "rgba(217,119,6,0.08)";
+  ctx.beginPath();
+  ctx.ellipse(0, 10, 78, 72, 0, 0, TAU);
+  ctx.fill();
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle = "#6B4423";
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(0, -60);
+  ctx.quadraticCurveTo(4, -84, 14, -96);
+  ctx.stroke();
+  ctx.fillStyle = "#4D7C0F";
+  ctx.beginPath();
+  ctx.ellipse(34, -82, 28, 12, -0.5, 0, TAU);
+  ctx.fill();
+  ctx.restore();
+  text("?", cx, cy + 14 * s, { size: 104 * s, weight: 900, color: AMBER, alpha: a * pop, align: "center", decorative: true });
+}
+
+
+// ---------------------------------------------------------------------------
+// Screen components
+// ---------------------------------------------------------------------------
+function header(t) {
+  const P = st.isPortrait;
+  const y = st.safe.top + (P ? 26 : 22);
+  const a = smoothstep(0.05, 0.4, t);
+  const label = brand.chip;
+  ctx.save();
+  ctx.font = `800 ${P ? 30 : 26}px ${SANS}`;
+  const w = ctx.measureText(label).width + 44 + 1.5 * label.length; // letter spacing is not in measureText
+  ctx.restore();
+  panel(st.safe.left, y - (P ? 26 : 22), w, P ? 52 : 44, a, { fill: INK, r: 26, stroke: null, shadow: false });
+  text(label, st.safe.left + 22, y + 1, { size: P ? 30 : 26, color: C.paper, alpha: a, letterSpacing: 1.5 });
+  // Progress: one dot per question, green once answered.
+  const b = blockAt(t);
+  if (b.kind === "hook") return;
+  const done = blocks.filter((x) => t >= x.R).length;
+  const cur = b.kind === "q" ? b.i : NQ;
+  const dx = P ? 30 : 28;
+  const x0 = st.safe.right - 8 - dx * (NQ - 1);
+  for (let k = 0; k < NQ; k++) {
+    ctx.beginPath();
+    ctx.arc(x0 + k * dx, y, P ? 9 : 8, 0, TAU);
+    ctx.fillStyle = k < done ? GREEN : k === cur ? BLUE : "rgba(20,22,28,0.16)";
+    ctx.fill();
+  }
+  if (b.kind === "q") {
+    text(`${b.i + 1} / ${NQ}`, x0 - (P ? 28 : 24), y + 1, { size: P ? 28 : 24, align: "right", color: INK2, weight: 700 });
+  }
+}
+
+function questionText(t, b, a) {
+  const P = st.isPortrait;
+  const slide = (1 - smoothstep(b.b0, b.b0 + 0.45, t)) * 26;
+  const x = st.safe.left, y = st.safe.top + (P ? 96 : 76) + slide;
+  const label = b.i === NQ - 1 ? "Final question" : `Question ${b.i + 1}`;
+  text(label.toUpperCase(), x, y, { size: P ? 30 : 26, color: BLUE, weight: 800, alpha: a, baseline: "top", letterSpacing: 2 });
+  wrapped(b.q, x, y + (P ? 54 : 44), P ? st.safe.w : 1120, P ? 80 : 64, P ? 90 : 72, { alpha: a, letterSpacing: -1.5 });
+}
+
+// Answer rows: stacked in portrait, side by side in landscape.
+function rowRects() {
+  const P = st.isPortrait;
+  if (P) return [0, 1, 2].map((k) => ({ x: st.safe.left, y: 1222 + k * 96, w: st.safe.w, h: 82 }));
+  const gap = 28, w = (st.safe.w - gap * 2) / 3;
+  return [0, 1, 2].map((k) => ({ x: st.safe.left + k * (w + gap), y: 856, w, h: 84 }));
+}
+function checkMark(cx, cy, k, color, lw = 7) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = lw;
+  ctx.lineCap = ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.moveTo(cx - 18, cy);
+  ctx.lineTo(cx - 18 + 12 * Math.min(1, k * 2), cy + 12 * Math.min(1, k * 2));
+  if (k > 0.5) ctx.lineTo(cx - 6 + 24 * (k - 0.5) * 2, cy + 12 - 26 * (k - 0.5) * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+function rows(t, b, a, ph) {
+  const P = st.isPortrait;
+  const revealed = t >= b.R;
+  const pulse = revealed ? smoothstep(b.R, b.R + 0.2, t) : 0;
+  rowRects().forEach((r, k) => {
+    const enter = smoothstep(b.b0 + 0.2 + k * 0.1, b.b0 + 0.5 + k * 0.1, t);
+    const win = k === b.win;
+    const dim = revealed && !win ? lerp(1, 0.3, pulse) : 1;
+    const ra = a * enter * (1 - ph.rowsOut) * dim;
+    if (ra <= 0.01) return;
+    const dy = (1 - enter) * 30;
+    const on = win && revealed;
+    panel(r.x, r.y + dy, r.w, r.h, ra, { fill: on ? GREEN : CARD, r: 22 });
+    const cx = r.x + 46, cy = r.y + r.h / 2 + dy;
+    ctx.save();
+    ctx.globalAlpha *= ra;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 25, 0, TAU);
+    ctx.fillStyle = on ? "#FFFFFF" : C.navy;
+    ctx.fill();
+    ctx.restore();
+    text(LETTERS[k], cx, cy + 1, { size: 30, align: "center", color: on ? GREEN : "#FFFFFF", alpha: ra, decorative: true });
+    text(b.choices[k], r.x + 92, cy + 1, { size: P ? 42 : 36, weight: 700, color: on ? "#FFFFFF" : INK, alpha: ra, maxWidth: r.w - 150 });
+    if (on) {
+      ctx.save();
+      ctx.globalAlpha *= ra;
+      checkMark(r.x + r.w - 52, cy, smoothstep(b.R + 0.05, b.R + 0.3, t), "#FFFFFF");
+      ctx.restore();
+    }
+  });
+}
+
+// Countdown dial: CD seconds, one tick per metronome swing; amber for the last two.
+function dial(t, b) {
+  const P = st.isPortrait;
+  const a = smoothstep(b.cd0 - 0.35, b.cd0, t) * (1 - smoothstep(b.R + 0.35, b.R + 0.7, t));
+  if (a <= 0.01) return;
+  const cx = P ? st.W / 2 : st.safe.right - 120, cy = P ? 1604 : 300, R = P ? 98 : 90;
+  const u = clamp(t - b.cd0, 0, CD);
+  const left = CD - u;
+  const n = Math.max(1, Math.ceil(left - 1e-6));
+  const beat = u - Math.floor(u);
+  const pop = t < b.R ? 1 + 0.16 * (1 - smoothstep(0, 0.25, beat)) : 1;
+  const hot = left <= 2 && t < b.R;
+  ctx.save();
+  ctx.globalAlpha *= a;
+  ctx.shadowColor = "rgba(40,30,10,0.18)";
+  ctx.shadowBlur = 30;
+  ctx.beginPath();
+  ctx.arc(cx, cy, R + 18, 0, TAU);
+  ctx.fillStyle = CARD;
+  ctx.fill();
+  ctx.shadowColor = "transparent";
+  ctx.lineWidth = 16;
+  ctx.lineCap = "round";
+  ctx.strokeStyle = "rgba(20,22,28,0.08)";
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, TAU);
+  ctx.stroke();
+  ctx.strokeStyle = hot ? AMBER : BLUE;
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + TAU * (left / CD));
+  ctx.stroke();
+  ctx.restore();
+  if (t < b.R) {
+    text(String(n), cx, cy + 4, { size: (P ? 104 : 96) * pop, align: "center", color: hot ? AMBER : BLUE, alpha: a, weight: 900 });
+  } else {
+    text("TIME!", cx, cy + 3, { size: P ? 46 : 42, align: "center", color: AMBER, alpha: a, weight: 900 });
+  }
+}
+
+// ---- Generic proof art ------------------------------------------------------
+function artCount(cx, cy, s, k, a, n) {
+  // n dots in rows of up to 10, then "= n". Above 20 just the number.
+  const showDots = n <= 20;
+  const per = Math.min(10, n), rowsN = Math.ceil(n / per);
+  const r = 13 * s, step = 36 * s;
+  const w = showDots ? per * step : 0;
+  const x0 = cx - (w + 170 * s) / 2;
+  if (showDots) {
+    for (let i = 0; i < n; i++) {
+      const p = smoothstep(i * 0.04, i * 0.04 + 0.12, k);
+      if (p <= 0) continue;
+      const c = i % per, rw = Math.floor(i / per);
+      ctx.save();
+      ctx.globalAlpha *= a * p;
+      ctx.beginPath();
+      ctx.arc(x0 + c * step + r, cy - ((rowsN - 1) * step) / 2 + rw * step, r * (0.6 + 0.4 * p), 0, TAU);
+      ctx.fillStyle = BLUE;
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+  text(showDots ? `= ${n}` : String(n), showDots ? x0 + w + 24 * s : cx, cy + 2, {
+    size: (showDots ? 72 : 120) * s, weight: 900, color: AMBER, align: showDots ? "left" : "center",
+    alpha: a * smoothstep(showDots ? 0.5 : 0, showDots ? 0.75 : 0.3, k),
+  });
+}
+function artScroll(cx, cy, s, k, a) {
+  // An open scroll: the default when a question has no specific art.
+  const p = smoothstep(0, 0.4, k);
+  const w = 300 * s * (0.35 + 0.65 * p), h = 150 * s;
+  ctx.save();
+  ctx.globalAlpha *= a;
+  ctx.fillStyle = "#F3E7C9";
+  ctx.strokeStyle = "#B08D57";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.rect(cx - w / 2, cy - h / 2, w, h);
+  ctx.fill();
+  ctx.stroke();
+  for (const side of [-1, 1]) {
+    ctx.fillStyle = "#C9A56A";
+    ctx.beginPath();
+    ctx.roundRect(cx + side * w / 2 - 14 * s, cy - h / 2 - 16 * s, 28 * s, h + 32 * s, 14 * s);
+    ctx.fill();
+    ctx.fillStyle = "#8B5E34";
+    ctx.fillRect(cx + side * w / 2 - 5 * s, cy - h / 2 - 28 * s, 10 * s, h + 56 * s);
+  }
+  ctx.strokeStyle = "rgba(90,60,20,0.35)";
+  ctx.lineWidth = 4 * s;
+  ctx.lineCap = "round";
+  for (let i = 0; i < 4; i++) {
+    const lw = (w - 90 * s) * (i === 3 ? 0.6 : 1) * smoothstep(0.3 + i * 0.1, 0.5 + i * 0.1, k);
+    if (lw <= 0) continue;
+    ctx.beginPath();
+    ctx.moveTo(cx - w / 2 + 45 * s, cy - 42 * s + i * 28 * s);
+    ctx.lineTo(cx - w / 2 + 45 * s + lw, cy - 42 * s + i * 28 * s);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+function artSheepRow(cx, cy, s, k, a, n) {
+  // n sheep (1-14) in up to two rows.
+  n = clamp(Math.round(n || 2), 1, 14);
+  const per = Math.min(7, n), r = 24 * s, gap = r * 2.6;
+  const rowsN = Math.ceil(n / per);
+  for (let i = 0; i < n; i++) {
+    const p = smoothstep(i * 0.05, i * 0.05 + 0.2, k);
+    if (p <= 0) continue;
+    const c = i % per, rw = Math.floor(i / per);
+    const inRow = rw === rowsN - 1 ? n - per * rw : per;
+    ctx.save();
+    ctx.globalAlpha *= a * p;
+    sheep(cx - ((inRow - 1) * gap) / 2 + c * gap + r * 0.3, cy - ((rowsN - 1) * r * 2.5) / 2 + rw * r * 2.5 - (1 - p) * 14, r, "#FFFFFF", INK);
+    ctx.restore();
+  }
+}
+
+const ARTS = new Set(["fish", "gifts", "fruit", "sheep", "noah-pairs", "count", "scroll"]);
+function chooseArt(b) {
+  if (b.art && ARTS.has(b.art)) return b.art;
+  const m = String(b.title).match(/^(\d+)/);
+  if (m && +m[1] <= 99) return "count";
+  return "scroll";
+}
+
+function proofCard(t, b, ph) {
+  const P = st.isPortrait;
+  const a = ph.card;
+  if (a <= 0.01) return;
+  const box = P ? { x: st.safe.left, y: 1170, w: st.safe.w, h: 470 } : { x: 1040, y: 330, w: st.safe.right - 1040, h: 560 };
+  const dy = (1 - a) * 40;
+  const { x, w } = box, y = box.y + dy;
+  panel(x, y, w, box.h, a, { r: 30 });
+  const pad = P ? 44 : 40;
+  ctx.save();
+  ctx.globalAlpha *= a;
+  ctx.beginPath();
+  ctx.arc(x + pad + 26, y + pad + 28, 26, 0, TAU);
+  ctx.fillStyle = GREEN;
+  ctx.fill();
+  ctx.restore();
+  ctx.save();
+  ctx.globalAlpha *= a;
+  checkMark(x + pad + 30, y + pad + 26, 1, "#FFFFFF", 6);
+  ctx.restore();
+  text(`${LETTERS[b.win]} · ${b.title}`, x + pad + 70, y + pad + 30, { size: P ? 50 : 44, weight: 800, color: GREEN, alpha: a, maxWidth: w - pad * 2 - 70 });
+  const k = clamp((t - (b.R + 0.95 * b.sc)) / (1.6 * b.sc), 0, 1);
+  // Text block (quote or note, then the reference) sits at the bottom of the card; a long quote
+  // takes its extra lines from the art so nothing reaches the card's edge.
+  const lineSize = P ? 38 : 33, lineH = P ? 46 : 41, refSize = P ? 30 : 27;
+  const lineOpts = b.quote
+    ? { family: SERIF, style: "italic", weight: 400, color: INK, alpha: a, letterSpacing: 0 }
+    : { weight: 700, color: INK, alpha: a, letterSpacing: 0 };
+  const nLines = b.line ? Math.min(3, wrapLines(b.line, w - pad * 2, lineSize, lineOpts).length) : 0;
+  const blockH = nLines * lineH + 8 + refSize;
+  const artTop = y + pad + 76;
+  const artH = Math.max(P ? 130 : 170, (P ? 200 : 250) - Math.max(0, nLines - 1) * lineH);
+  const acx = x + w / 2, acy = artTop + artH / 2;
+  const f = artH / (P ? 200 : 250); // art shrinks with its area when the quote needs more lines
+  const art = chooseArt(b);
+  ctx.save();
+  ctx.globalAlpha *= a;
+  if (art === "fish") artFish(acx, acy, f * (P ? 0.95 : 1.05), t - b.R);
+  if (art === "gifts") artGifts(acx, acy, f * (P ? 0.95 : 1.0), k);
+  if (art === "scroll") artScroll(acx, acy, f * (P ? 1.0 : 1.05), k, 1);
+  ctx.restore();
+  if (art === "fruit") artFruit(acx, acy, f * (P ? 1.05 : 1.15), k, a);
+  if (art === "sheep") artSheepRow(acx, acy, f * (P ? 1.15 : 1.0), k, a, b.artCount ?? 2);
+  if (art === "count") artCount(acx, acy, f * (P ? 1.0 : 0.95), k, a, b.artCount ?? parseInt(b.title, 10));
+  if (art === "noah-pairs") {
+    const s = f * (P ? 1.25 : 1.0);
+    const r = 22 * s, gap = r * 2.55;
+    const totalW = r * 1.4 + 7 * gap + r * 0.2 + r * 2.1 + gap + r * 1.4;
+    artAnimals(x + (w - totalW) / 2, acy - 14, w, s, k, a);
+  }
+  let ty = Math.max(artTop + artH + 16, y + box.h - pad + 6 - blockH);
+  if (b.line) ty = wrapped(b.line, x + pad, ty, w - pad * 2, lineSize, lineH, lineOpts);
+  text(b.ref, x + pad, ty + 8, { size: refSize, weight: 800, color: BLUE, alpha: a, baseline: "top", letterSpacing: 0.5 });
+}
+
+// Default first frame (brand kit). quiz.hook can override title, subtitle and chips.
+function hookCard(t, a) {
+  const P = st.isPortrait;
+  const hk = quiz.hook || {};
+  const x = st.safe.left, y = st.safe.top + (P ? 110 : 90);
+  const land = smoothstep(0.15, 0.5, t);
+  const sc = 1 + 0.25 * (1 - land);
+  const title = hk.title || brand.series.toUpperCase();
+  text(title, x, y, { size: (P ? 132 : 120) * sc, weight: brand.fonts.displayWeight, alpha: a * land, baseline: "top", letterSpacing: -4, maxWidth: st.safe.w });
+  const sub = smoothstep(TL.hook.start + 0.2, TL.hook.start + 0.6, t);
+  const subtitle = hk.subtitle || brand.tagline.replace("{n}", NQ);
+  const subEnd = wrapped(subtitle, x, y + (P ? 170 : 150), P ? st.safe.w : 1100, P ? 52 : 48, P ? 62 : 56,
+    { weight: 700, color: INK2, alpha: a * sub, letterSpacing: -0.5 });
+  // Theme chip (the bank's focus: a book, testament, event or person), navy so green stays "correct"
+  const theme = hk.theme ?? quiz.theme;
+  if (theme) {
+    const tp = smoothstep(THEME_AT - 0.1, THEME_AT + 0.25, t);
+    const size = P ? 38 : 34;
+    ctx.save();
+    ctx.font = `800 ${size}px ${SANS}`;
+    const tw = Math.min(ctx.measureText(theme).width + 1.5 * theme.length + 60, st.safe.w);
+    ctx.restore();
+    const ty = subEnd + (P ? 34 : 26);
+    if (tp > 0.01) {
+      panel(x, ty + (1 - tp) * 16, tw, size + 36, a * tp, { fill: C.navy, r: (size + 36) / 2, stroke: null });
+      text(theme, x + 30, ty + (size + 36) / 2 + 1 + (1 - tp) * 16, { size, color: "#FFFFFF", alpha: a * tp, weight: 800, letterSpacing: 1.5, maxWidth: tw - 60 });
+    }
+  }
+  const labels = hk.chips || [`${CD} seconds each`, "Keep score"];
+  const at = [hookChip1, hookChip2, hookChip2 + 0.8];
+  const cy = P ? 1250 : 880;
+  let cx = st.safe.left;
+  ctx.save();
+  ctx.font = `800 ${P ? 40 : 36}px ${SANS}`;
+  labels.slice(0, 3).forEach((label, i) => {
+    const w = ctx.measureText(label).width + 64;
+    const p = smoothstep(at[i] - 0.1, at[i] + 0.2, t);
+    const col = [BLUE, AMBER, GREEN][i];
+    if (p > 0.01) {
+      panel(cx, cy - 40 + (1 - p) * 20, w, 80, a * p, { fill: col, r: 40, stroke: null });
+      text(label, cx + 32, cy + 1 + (1 - p) * 20, { size: P ? 40 : 36, color: "#FFFFFF", alpha: a * p, weight: 800 });
+    }
+    cx += w + 24;
+  });
+  ctx.restore();
+}
+
+// Score screen: three tiers instead of one chip per score, so 7-10 questions all fit.
+function tiers() {
+  const lo = Math.floor(NQ * 0.4), mid = Math.floor(NQ * 0.75);
+  const fmt = (a, b) => (a === b ? `${a}` : `${a}–${b}`);
+  return [[fmt(0, lo), brand.scoreTiers[0]], [fmt(lo + 1, mid), brand.scoreTiers[1]], [fmt(mid + 1, NQ), brand.scoreTiers[2]]];
+}
+function outroCard(t, a) {
+  const P = st.isPortrait;
+  const x = st.safe.left, y = st.safe.top + (P ? 110 : 90);
+  wrapped(brand.outroLine, x, y, P ? st.safe.w : 1200, P ? 104 : 96, P ? 112 : 104, { weight: 900, alpha: a, letterSpacing: -3 });
+  const rs = rowRects();
+  tiers().forEach(([range, label], k) => {
+    const p = smoothstep(OUT0 + 0.9 + k * 0.18, OUT0 + 1.2 + k * 0.18, t);
+    if (p <= 0.01) return;
+    const r = rs[k], top = k === 2;
+    const ry = (P ? r.y - 20 : r.y - 70) + (1 - p) * 24;
+    panel(r.x, ry, r.w, r.h, a * p, { fill: top ? GREEN : CARD, r: 22 });
+    text(range, r.x + 30, ry + r.h / 2 + 1, { size: P ? 40 : 34, weight: 900, color: top ? "#FFFFFF" : INK, alpha: a * p });
+    text(label, r.x + (P ? 190 : 150), ry + r.h / 2 + 1, { size: P ? 38 : 32, weight: 700, color: top ? "#FFFFFF" : INK, alpha: a * p, maxWidth: r.w - (P ? 220 : 170) });
+  });
+  const c = smoothstep(W("outro", "comment", TL.outro.start + 1.4) - 0.1, W("outro", "comment", TL.outro.start + 1.4) + 0.3, t);
+  const f = smoothstep(W("outro", "follow", TL.outro.start + 2.6) - 0.1, W("outro", "follow", TL.outro.start + 2.6) + 0.3, t);
+  const [cta1, cta2] = brand.outroCta;
+  if (P) {
+    text(cta1, st.W / 2, 1548, { size: 46, align: "center", weight: 800, color: INK, alpha: a * c });
+    ctx.save();
+    ctx.font = `800 38px ${SANS}`;
+    const w = ctx.measureText(cta2).width + 72;
+    ctx.restore();
+    panel(st.W / 2 - w / 2, 1608, w, 78, a * f, { fill: BLUE, r: 39, stroke: null });
+    text(cta2, st.W / 2, 1648, { size: 38, align: "center", weight: 800, color: "#FFFFFF", alpha: a * f });
+  } else {
+    text(cta1, st.W / 2 - 30, 940, { size: 44, align: "right", weight: 800, color: INK, alpha: a * c });
+    ctx.save();
+    ctx.font = `800 36px ${SANS}`;
+    const w = ctx.measureText(cta2).width + 64;
+    ctx.restore();
+    panel(st.W / 2 + 10, 940 - 38, w, 76, a * f, { fill: BLUE, r: 38, stroke: null });
+    text(cta2, st.W / 2 + 10 + w / 2, 941, { size: 36, align: "center", weight: 800, color: "#FFFFFF", alpha: a * f });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Frame
+// ---------------------------------------------------------------------------
+st.start((t) => {
+  const P = st.isPortrait;
+  const b = blockAt(t);
+  const a = blockAlpha(t, b);
+
+  // Vessel states
+  let shift = 0, cdPush = 0;
+  const vs = [0, 1, 2].map(() => ({ lift: 0, open: 0, emerge: 0, sink: 0 }));
+  let ph = null;
+  if (b.kind === "q") {
+    ph = phase(t, b);
+    vs[b.win] = { lift: ph.lift, open: ph.open, emerge: ph.emerge, sink: 0 };
+    for (let k = 0; k < 3; k++) if (k !== b.win) vs[k].sink = ph.lift;
+    shift = P ? 0 : ph.shift;
+    cdPush = smoothstep(b.cd0 - 0.3, b.cd0 + 0.5, t) * (1 - smoothstep(b.R + 0.2, b.R + 1.2, t));
+  } else if (b.kind === "outro") {
+    for (let k = 0; k < 3; k++) {
+      const s0 = OUT0 + 1.4 + k * 0.15;
+      vs[k] = { lift: P ? smoothstep(s0, s0 + 0.5, t) : 0, open: smoothstep(s0 + 0.3, s0 + 1.1, t), emerge: smoothstep(s0 + 0.7, s0 + 1.6, t), sink: 0 };
+    }
+  }
+  vessels.forEach((v, i) => {
+    v.station.position.set((i - 1) * (P ? 1.82 : 2.19) + 0.62, -0.35 * vs[i].sink, i === 1 ? -0.74 : 0);
+    const rise = 0.5 * vs[i].lift;
+    v.piston.scale.y = Math.max(0.001, rise);
+    v.piston.position.y = v.height + rise / 2;
+    v.box.position.y = v.height + rise;
+    v.hinge.rotation.x = -2.33 * vs[i].open;
+    v.prize.visible = vs[i].emerge > 0.001;
+    v.prize.position.y = 0.58 + 1.15 * vs[i].emerge;
+    v.prize.rotation.y = t * 1.5;
+    v.glow.intensity = 2 * vs[i].emerge;
+  });
+  gold.emissiveIntensity = 0.22;
+  const outroK = !P && b.kind === "outro" ? smoothstep(OUT0, OUT0 + 0.8, t) : 0;
+  ensemble.position.x = -2.4 * shift;
+  ensemble.scale.setScalar(1.5 * (1 - 0.12 * shift - 0.16 * outroK));
+
+  // Metronome: one swing per second while the clock runs, a slow idle sway otherwise.
+  clock.position.set(P ? -1.6 : -2.32, 0, P ? 1.91 : 1.47);
+  clock.rotation.y = 0.13;
+  let swing = 0.1 * Math.sin(t * 1.3);
+  if (b.kind === "q") {
+    const amp = smoothstep(b.cd0 - 0.4, b.cd0, t) * (1 - smoothstep(b.R, b.R + 0.6, t));
+    swing = lerp(swing, 0.52 * Math.cos(Math.PI * (t - b.cd0)), amp);
+  }
+  pendulum.rotation.z = swing;
+
+  // Camera: slow orbit, push in during the countdown.
+  const orbit = 0.05 * Math.sin(t * 0.35);
+  if (P) {
+    const dist = 33 - 2.4 * cdPush;
+    camera.fov = 40;
+    camera.position.set(2.6 + dist * Math.sin(orbit), 11.5 - 0.6 * cdPush, dist * Math.cos(orbit));
+    camera.lookAt(0.3, 2.0, 0.3);
+  } else {
+    const dist = 19.5 - 1.6 * cdPush;
+    camera.fov = 38;
+    camera.position.set(3.0 + dist * Math.sin(orbit), 7.4 - 0.4 * cdPush, dist * Math.cos(orbit));
+    camera.lookAt(0.2 + 1.2 * shift, 3.0, 0.5);
+  }
+  camera.updateProjectionMatrix();
+  world.renderToStage(st);
+
+  header(t);
+  if (b.kind === "hook") hookCard(t, a);
+  else if (b.kind === "outro") outroCard(t, a);
+  else {
+    questionText(t, b, a);
+    rows(t, b, a, ph);
+    dial(t, b);
+    proofCard(t, b, ph);
+  }
+});
+</script>
+</body>
+</html>

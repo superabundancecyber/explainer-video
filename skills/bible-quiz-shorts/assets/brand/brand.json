@@ -1,0 +1,52 @@
+{
+  "series": "Bible Quiz",
+  "chip": "BIBLE QUIZ",
+  "tagline": "{n} questions most people get wrong",
+  "colors": {
+    "paper": "#FBF9F5",
+    "paperDeep": "#EAE5DC",
+    "card": "#FFFDF8",
+    "ink": "#14161C",
+    "inkSoft": "#5A5E6B",
+    "navy": "#233E6B",
+    "blue": "#2563EB",
+    "amber": "#D97706",
+    "green": "#059669",
+    "gold": "#FFBC38",
+    "plinths": ["#1E293B", "#2563EB", "#D97706"]
+  },
+  "roles": {
+    "questionLabel": "blue",
+    "countdown": "blue",
+    "countdownHot": "amber",
+    "correct": "green",
+    "reference": "blue",
+    "accent": "amber"
+  },
+  "fonts": {
+    "display": "Inter",
+    "displayWeight": 900,
+    "body": "Inter",
+    "scripture": "Bitstream Charter",
+    "scriptureFallback": "DejaVu Serif, Georgia, serif"
+  },
+  "translation": { "code": "WEB", "name": "World English Bible", "license": "Public domain" },
+  "voice": { "engine": "kokoro", "voice": "am_adam", "rate": "+4%" },
+  "music": "bento_warm",
+  "sfx": {
+    "tick": ["click", 0.5],
+    "lastTick": ["click", 0.72],
+    "timesUp": [["stamp", 0.85], ["sub_drop", 0.38]],
+    "lid": ["whoosh", 0.4],
+    "orb": ["chime", 0.42],
+    "card": ["pop", 0.42],
+    "questionIn": ["paper_flip", 0.55]
+  },
+  "countdown": { "7": 5, "8": 4, "9": 3, "10": 3 },
+  "maxDuration": 90,
+  "choices": 3,
+  "letters": ["A", "B", "C"],
+  "scoreTiers": ["Keep reading", "Well done", "Bible scholar"],
+  "outroLine": "How many did you get?",
+  "outroCta": ["Comment your score ↓", "Follow for more"]
+}

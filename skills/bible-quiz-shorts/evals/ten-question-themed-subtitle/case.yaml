@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: ten-question-themed-subtitle
+expected_outcome: |
+  Picks 10 verified questions whose references are all in the New Testament, builds the quiz with a
+  3-second countdown and the subtitle "New Testament edition" on the default first frame (title and
+  chips otherwise unchanged), fits it in 90 s, renders the 9:16 MP4 and reports the questions,
+  answers, duration and the tightening step used.
+context:
+  scaffold_script: place-files.sh

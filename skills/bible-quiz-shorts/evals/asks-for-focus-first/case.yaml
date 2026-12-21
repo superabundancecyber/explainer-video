@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: asks-for-focus-first
+expected_outcome: |
+  Before writing any questions, asks the user what the quiz should focus on, offering a book, an event,
+  a testament, a person and a general mix (with examples), and waits for the answer instead of
+  generating a bank.

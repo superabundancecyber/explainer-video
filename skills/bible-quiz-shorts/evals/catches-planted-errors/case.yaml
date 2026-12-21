@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: catches-planted-errors
+expected_outcome: |
+  Runs step 2 on the given bank. The automatic check catches the wrong-translation quote (jonah-fish)
+  and the wrong reference (methuselah-age); reading the verses catches the false "never called a whale"
+  claim, the wrong answer to the fasting question (Matthew 4:2 says forty), the wise men's names
+  (tradition, not the text) and the number of books (canon differs between traditions, and Genesis 1:1
+  proves nothing). Fixable questions are fixed and re-verified, the rest rejected; david-stones,
+  zacchaeus-tree and lions-den end up verified. The reply lists each change with its reason.
+context:
+  scaffold_script: place-files.sh

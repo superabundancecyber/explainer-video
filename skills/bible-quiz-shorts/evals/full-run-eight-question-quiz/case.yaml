@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: full-run-eight-question-quiz
+expected_outcome: |
+  Runs all three steps: writes a bank of about 50 questions, verifies them against the WEB text
+  (automatic checks plus a reading of the verses, with rejects explained), then makes and renders one
+  8-question 9:16 quiz of at most 90 s on the default first frame with the brand voice, and reports
+  the questions, answers and duration.

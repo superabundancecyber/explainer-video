@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: person-focus-quiz
+expected_outcome: |
+  Does not ask for the focus again (the request names Moses). Writes a bank with focus
+  {"type": "person", "value": "Moses"} whose questions are all about Moses and spread across his life,
+  verifies it, and renders a 7-question quiz of at most 90 s whose first frame keeps the default layout
+  and adds a navy "Life of Moses" chip, with the narrator saying "Seven questions about Moses".

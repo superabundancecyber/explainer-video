@@ -1,0 +1,1625 @@
+{
+ "translation": "WEB",
+ "questions": [
+  {
+   "id": "jonah-great-fish",
+   "question": "What swallowed Jonah in the book of Jonah?",
+   "choices": [
+    "Great fish",
+    "Whale",
+    "Shark"
+   ],
+   "answer": 0,
+   "answer_text": "A great fish",
+   "ref": "Jonah 1:17",
+   "quote": "Yahweh prepared a great fish to swallow up Jonah",
+   "spoken_answer": "A great fish! Jonah never says whale.",
+   "difficulty": "easy",
+   "category": "misconceptions",
+   "status": "verified",
+   "art": "fish",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [
+      "absolute claim (never): search the whole Bible with bible.py --search before verifying (e.g. Matthew 12:40 does say 'whale')"
+     ],
+     "verses": [
+      {
+       "ref": "Jonah 1:17",
+       "text": "Yahweh prepared a great fish to swallow up Jonah, and Jonah was in the belly of the fish three days and three nights."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "jonah-three-days",
+   "question": "How long was Jonah inside the fish?",
+   "choices": [
+    "Three days",
+    "One night",
+    "Seven days"
+   ],
+   "answer": 0,
+   "answer_text": "3 days and 3 nights",
+   "ref": "Jonah 1:17",
+   "quote": "three days and three nights",
+   "spoken_answer": "Three days and three nights!",
+   "difficulty": "easy",
+   "category": "numbers",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Jonah 1:17",
+       "text": "Yahweh prepared a great fish to swallow up Jonah, and Jonah was in the belly of the fish three days and three nights."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "eve-fruit",
+   "question": "What fruit did Eve eat?",
+   "choices": [
+    "Not named",
+    "Apple",
+    "Fig"
+   ],
+   "answer": 0,
+   "answer_text": "It's never named",
+   "ref": "Genesis 3:6",
+   "quote": "she took some of its fruit, and ate",
+   "spoken_answer": "It's never named! Genesis just says fruit.",
+   "difficulty": "medium",
+   "category": "misconceptions",
+   "status": "verified",
+   "art": "fruit",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [
+      "absolute claim (never): search the whole Bible with bible.py --search before verifying (e.g. Matthew 12:40 does say 'whale')"
+     ],
+     "verses": [
+      {
+       "ref": "Genesis 3:6",
+       "text": "When the woman saw that the tree was good for food, and that it was a delight to the eyes, and that the tree was to be desired to make one wise, she took some of its fruit, and ate. Then she gave some to her husband with her, and he ate it, too."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "wise-men-number",
+   "question": "How many wise men visited Jesus?",
+   "choices": [
+    "Not stated",
+    "Three",
+    "Twelve"
+   ],
+   "answer": 0,
+   "answer_text": "The Bible doesn't say",
+   "ref": "Matthew 2:11",
+   "explain": "Three gifts. No number of men.",
+   "spoken_answer": "The Bible doesn't say! Three gifts, no number of men.",
+   "difficulty": "medium",
+   "category": "misconceptions",
+   "status": "verified",
+   "art": "gifts",
+   "proof_terms": [
+    "gold, frankincense, and myrrh"
+   ],
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [
+      "absolute claim (doesn't say): search the whole Bible with bible.py --search before verifying (e.g. Matthew 12:40 does say 'whale')"
+     ],
+     "verses": [
+      {
+       "ref": "Matthew 2:11",
+       "text": "They came into the house and saw the young child with Mary, his mother, and they fell down and worshiped him. Opening their treasures, they offered to him gifts: gold, frankincense, and myrrh."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "jericho-laps",
+   "question": "In total, how many times did Israel march around Jericho?",
+   "choices": [
+    "13",
+    "7",
+    "49"
+   ],
+   "answer": 0,
+   "answer_text": "13 times",
+   "ref": "Joshua 6:3-4, 15",
+   "explain": "Once a day for six days, then seven times",
+   "spoken_answer": "Thirteen! Once a day for six days, then seven times.",
+   "difficulty": "hard",
+   "category": "numbers",
+   "status": "verified",
+   "proof_terms": [
+    "six days",
+    "seven times"
+   ],
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Joshua 6:3",
+       "text": "All of your men of war shall march around the city, going around the city once. You shall do this six days."
+      },
+      {
+       "ref": "Joshua 6:4",
+       "text": "Seven priests shall bear seven trumpets of rams’ horns before the ark. On the seventh day, you shall march around the city seven times, and the priests shall blow the trumpets."
+      },
+      {
+       "ref": "Joshua 6:15",
+       "text": "On the seventh day, they rose early at the dawning of the day, and marched around the city in the same way seven times. On this day only they marched around the city seven times."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "noah-clean-pairs",
+   "question": "How many of each clean animal did Noah take?",
+   "choices": [
+    "Seven pairs",
+    "One pair",
+    "Two pairs"
+   ],
+   "answer": 0,
+   "answer_text": "Seven pairs",
+   "ref": "Genesis 7:2",
+   "quote": "seven pairs of every clean animal",
+   "spoken_answer": "Seven pairs! Not just two.",
+   "difficulty": "hard",
+   "category": "animals",
+   "status": "verified",
+   "art": "sheep",
+   "art_count": 14,
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Genesis 7:2",
+       "text": "You shall take seven pairs of every clean animal with you, the male and his female. Of the animals that are not clean, take two, the male and his female."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "david-stones",
+   "question": "How many stones did David pick up?",
+   "choices": [
+    "Five",
+    "One",
+    "Three"
+   ],
+   "answer": 0,
+   "answer_text": "5 smooth stones",
+   "ref": "1 Samuel 17:40",
+   "quote": "chose for himself five smooth stones out of the brook",
+   "spoken_answer": "Five smooth stones! He only needed one.",
+   "difficulty": "easy",
+   "category": "numbers",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [
+      "absolute claim (only): search the whole Bible with bible.py --search before verifying (e.g. Matthew 12:40 does say 'whale')"
+     ],
+     "verses": [
+      {
+       "ref": "1 Samuel 17:40",
+       "text": "He took his staff in his hand, and chose for himself five smooth stones out of the brook, and put them in the pouch of his shepherd’s bag which he had. His sling was in his hand; and he came near to the Philistine."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "methuselah-age",
+   "question": "How old was Methuselah when he died?",
+   "choices": [
+    "969",
+    "930",
+    "777"
+   ],
+   "answer": 0,
+   "answer_text": "969 years",
+   "ref": "Genesis 5:27",
+   "quote": "All the days of Methuselah were nine hundred sixty-nine years",
+   "spoken_answer": "Nine hundred sixty-nine years!",
+   "difficulty": "medium",
+   "category": "people",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Genesis 5:27",
+       "text": "All the days of Methuselah were nine hundred sixty-nine years, then he died."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "adam-age",
+   "question": "How old was Adam when he died?",
+   "choices": [
+    "930",
+    "969",
+    "800"
+   ],
+   "answer": 0,
+   "answer_text": "930 years",
+   "ref": "Genesis 5:5",
+   "quote": "All the days that Adam lived were nine hundred thirty years",
+   "spoken_answer": "Nine hundred thirty years!",
+   "difficulty": "hard",
+   "category": "people",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Genesis 5:5",
+       "text": "All the days that Adam lived were nine hundred thirty years, then he died."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "lions-den",
+   "question": "Who was thrown into the lions' den?",
+   "choices": [
+    "Daniel",
+    "Joseph",
+    "Elijah"
+   ],
+   "answer": 0,
+   "answer_text": "Daniel",
+   "ref": "Daniel 6:16",
+   "quote": "cast him into the den of lions",
+   "spoken_answer": "Daniel! And God shut the lions' mouths.",
+   "difficulty": "easy",
+   "category": "people",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Daniel 6:16",
+       "text": "Then the king commanded, and they brought Daniel, and cast him into the den of lions. The king spoke and said to Daniel, “Your God whom you serve continually, he will deliver you.”"
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "zacchaeus-tree",
+   "question": "What tree did Zacchaeus climb?",
+   "choices": [
+    "Sycamore",
+    "Olive",
+    "Fig"
+   ],
+   "answer": 0,
+   "answer_text": "A sycamore tree",
+   "ref": "Luke 19:4",
+   "quote": "climbed up into a sycamore tree to see him",
+   "spoken_answer": "A sycamore! He was too short to see.",
+   "difficulty": "medium",
+   "category": "places",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Luke 19:4",
+       "text": "He ran on ahead, and climbed up into a sycamore tree to see him, for he was going to pass that way."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "jesus-fast",
+   "question": "How long did Jesus fast in the wilderness?",
+   "choices": [
+    "40 days",
+    "30 days",
+    "7 days"
+   ],
+   "answer": 0,
+   "answer_text": "40 days and 40 nights",
+   "ref": "Matthew 4:2",
+   "quote": "fasted forty days and forty nights",
+   "spoken_answer": "Forty days and forty nights!",
+   "difficulty": "easy",
+   "category": "numbers",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Matthew 4:2",
+       "text": "When he had fasted forty days and forty nights, he was hungry afterward."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "samson-jawbone",
+   "question": "What did Samson use to strike a thousand men?",
+   "choices": [
+    "Donkey's jawbone",
+    "Sword",
+    "Club"
+   ],
+   "answer": 0,
+   "answer_text": "A donkey's jawbone",
+   "ref": "Judges 15:15",
+   "quote": "He found a fresh jawbone of a donkey",
+   "spoken_answer": "A fresh jawbone of a donkey!",
+   "difficulty": "medium",
+   "category": "people",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Judges 15:15",
+       "text": "He found a fresh jawbone of a donkey, put out his hand, took it, and struck a thousand men with it."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "samson-haircut",
+   "question": "Who shaved Samson's head?",
+   "choices": [
+    "A man",
+    "Delilah",
+    "A Philistine king"
+   ],
+   "answer": 0,
+   "answer_text": "A man Delilah called",
+   "ref": "Judges 16:19",
+   "quote": "she called for a man and shaved off the seven locks",
+   "spoken_answer": "A man! Delilah called for him.",
+   "difficulty": "hard",
+   "category": "misconceptions",
+   "status": "rejected",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Judges 16:19",
+       "text": "She made him sleep on her knees; and she called for a man and shaved off the seven locks of his head; and she began to afflict him, and his strength went from him."
+      }
+     ]
+    },
+    "note": "Translation-dependent: Hebrew says 'she shaved'; KJV/ESV/NIV have Delilah causing it. Not a fair trick."
+   }
+  },
+  {
+   "id": "lots-wife",
+   "question": "What did Lot's wife become?",
+   "choices": [
+    "Pillar of salt",
+    "Stone statue",
+    "Dust"
+   ],
+   "answer": 0,
+   "answer_text": "A pillar of salt",
+   "ref": "Genesis 19:26",
+   "quote": "she became a pillar of salt",
+   "spoken_answer": "A pillar of salt! She looked back.",
+   "difficulty": "easy",
+   "category": "people",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Genesis 19:26",
+       "text": "But Lot’s wife looked back from behind him, and she became a pillar of salt."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "first-sign",
+   "question": "Where did Jesus do his first sign?",
+   "choices": [
+    "Cana",
+    "Jerusalem",
+    "Nazareth"
+   ],
+   "answer": 0,
+   "answer_text": "Cana of Galilee",
+   "ref": "John 2:11",
+   "quote": "This beginning of his signs Jesus did in Cana of Galilee",
+   "spoken_answer": "Cana! Water into wine at a wedding.",
+   "difficulty": "medium",
+   "category": "places",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "John 2:11",
+       "text": "This beginning of his signs Jesus did in Cana of Galilee, and revealed his glory; and his disciples believed in him."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "aaron-rod",
+   "question": "What did Aaron's rod become before Pharaoh?",
+   "choices": [
+    "A serpent",
+    "A tree",
+    "A sword"
+   ],
+   "answer": 0,
+   "answer_text": "A serpent",
+   "ref": "Exodus 7:10",
+   "quote": "Aaron cast down his rod before Pharaoh",
+   "spoken_answer": "A serpent!",
+   "difficulty": "medium",
+   "category": "miracles",
+   "status": "verified",
+   "proof_terms": [
+    "serpent"
+   ],
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Exodus 7:10",
+       "text": "Moses and Aaron went in to Pharaoh, and they did so, as Yahweh had commanded. Aaron cast down his rod before Pharaoh and before his servants, and it became a serpent."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "peter-denials",
+   "question": "How many times did Peter deny Jesus?",
+   "choices": [
+    "Three",
+    "Two",
+    "Seven"
+   ],
+   "answer": 0,
+   "answer_text": "Three times",
+   "ref": "Luke 22:61",
+   "quote": "you will deny me three times",
+   "spoken_answer": "Three times! Before the rooster crowed.",
+   "difficulty": "easy",
+   "category": "numbers",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Luke 22:61",
+       "text": "The Lord turned and looked at Peter. Then Peter remembered the Lord’s word, how he said to him, “Before the rooster crows you will deny me three times.”"
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "lazarus-tomb",
+   "question": "How long had Lazarus been in the tomb?",
+   "choices": [
+    "Four days",
+    "Three days",
+    "One day"
+   ],
+   "answer": 0,
+   "answer_text": "Four days",
+   "ref": "John 11:17",
+   "quote": "he had been in the tomb four days already",
+   "spoken_answer": "Four days!",
+   "difficulty": "medium",
+   "category": "miracles",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "John 11:17",
+       "text": "So when Jesus came, he found that he had been in the tomb four days already."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "ark-length",
+   "question": "How long was Noah's ship?",
+   "choices": [
+    "300 cubits",
+    "100 cubits",
+    "1000 cubits"
+   ],
+   "answer": 0,
+   "answer_text": "300 cubits",
+   "ref": "Genesis 6:15",
+   "quote": "The length of the ship shall be three hundred cubits",
+   "spoken_answer": "Three hundred cubits!",
+   "difficulty": "hard",
+   "category": "numbers",
+   "status": "verified",
+   "art": "scroll",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Genesis 6:15",
+       "text": "This is how you shall make it. The length of the ship shall be three hundred cubits, its width fifty cubits, and its height thirty cubits."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "flood-rain",
+   "question": "How long did it rain in the flood?",
+   "choices": [
+    "40 days",
+    "7 days",
+    "150 days"
+   ],
+   "answer": 0,
+   "answer_text": "40 days and 40 nights",
+   "ref": "Genesis 7:12",
+   "quote": "It rained on the earth forty days and forty nights",
+   "spoken_answer": "Forty days and forty nights!",
+   "difficulty": "easy",
+   "category": "numbers",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Genesis 7:12",
+       "text": "It rained on the earth forty days and forty nights."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "jacob-sons",
+   "question": "How many sons did Jacob have?",
+   "choices": [
+    "Twelve",
+    "Ten",
+    "Seven"
+   ],
+   "answer": 0,
+   "answer_text": "12 sons",
+   "ref": "Genesis 35:22",
+   "quote": "Now the sons of Jacob were twelve",
+   "spoken_answer": "Twelve sons!",
+   "difficulty": "easy",
+   "category": "people",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Genesis 35:22",
+       "text": "While Israel lived in that land, Reuben went and lay with Bilhah, his father’s concubine, and Israel heard of it. Now the sons of Jacob were twelve."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "pharaoh-dreams",
+   "question": "Who explained Pharaoh's dreams?",
+   "choices": [
+    "Joseph",
+    "Moses",
+    "Daniel"
+   ],
+   "answer": 0,
+   "answer_text": "Joseph",
+   "ref": "Genesis 41:25",
+   "quote": "Joseph said to Pharaoh, “The dream of Pharaoh is one.",
+   "spoken_answer": "Joseph!",
+   "difficulty": "easy",
+   "category": "people",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Genesis 41:25",
+       "text": "Joseph said to Pharaoh, “The dream of Pharaoh is one. What God is about to do he has declared to Pharaoh."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "burning-bush",
+   "question": "What did Yahweh's angel appear in to Moses?",
+   "choices": [
+    "A burning bush",
+    "A cloud",
+    "A dream"
+   ],
+   "answer": 0,
+   "answer_text": "A burning bush",
+   "ref": "Exodus 3:2",
+   "quote": "a flame of fire out of the middle of a bush",
+   "spoken_answer": "A burning bush! And it didn't burn up.",
+   "difficulty": "easy",
+   "category": "miracles",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Exodus 3:2",
+       "text": "Yahweh’s angel appeared to him in a flame of fire out of the middle of a bush. He looked, and behold, the bush burned with fire, and the bush was not consumed."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "manna-taste",
+   "question": "In Exodus, what did manna taste like?",
+   "choices": [
+    "Wafers with honey",
+    "Bread",
+    "Fish"
+   ],
+   "answer": 0,
+   "answer_text": "Wafers with honey",
+   "ref": "Exodus 16:31",
+   "quote": "its taste was like wafers with honey",
+   "spoken_answer": "Like wafers with honey!",
+   "difficulty": "hard",
+   "category": "misconceptions",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Exodus 16:31",
+       "text": "The house of Israel called its name “Manna”, and it was like coriander seed, white; and its taste was like wafers with honey."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "elijah-whirlwind",
+   "question": "How did Elijah go up into heaven?",
+   "choices": [
+    "By a whirlwind",
+    "In a chariot",
+    "On a cloud"
+   ],
+   "answer": 0,
+   "answer_text": "By a whirlwind",
+   "ref": "2 Kings 2:11",
+   "quote": "Elijah went up by a whirlwind into heaven",
+   "spoken_answer": "By a whirlwind! The chariot separated them.",
+   "difficulty": "hard",
+   "category": "misconceptions",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "2 Kings 2:11",
+       "text": "As they continued on and talked, behold, a chariot of fire and horses of fire separated them, and Elijah went up by a whirlwind into heaven."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "elijah-ravens",
+   "question": "What birds fed Elijah by the brook?",
+   "choices": [
+    "Ravens",
+    "Doves",
+    "Eagles"
+   ],
+   "answer": 0,
+   "answer_text": "Ravens",
+   "ref": "1 Kings 17:6",
+   "quote": "The ravens brought him bread and meat",
+   "spoken_answer": "Ravens! Bread and meat, twice a day.",
+   "difficulty": "medium",
+   "category": "animals",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "1 Kings 17:6",
+       "text": "The ravens brought him bread and meat in the morning, and bread and meat in the evening; and he drank from the brook."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "balaam-donkey",
+   "question": "Which animal spoke to Balaam?",
+   "choices": [
+    "His donkey",
+    "A snake",
+    "A camel"
+   ],
+   "answer": 0,
+   "answer_text": "His donkey",
+   "ref": "Numbers 22:28",
+   "quote": "Yahweh opened the mouth of the donkey",
+   "spoken_answer": "His donkey!",
+   "difficulty": "easy",
+   "category": "animals",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Numbers 22:28",
+       "text": "Yahweh opened the mouth of the donkey, and she said to Balaam, “What have I done to you, that you have struck me these three times?”"
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "jesus-age",
+   "question": "About how old was Jesus when he began to teach?",
+   "choices": [
+    "Thirty",
+    "Twelve",
+    "Forty"
+   ],
+   "answer": 0,
+   "answer_text": "About thirty",
+   "ref": "Luke 3:23",
+   "quote": "when he began to teach, was about thirty years old",
+   "spoken_answer": "About thirty!",
+   "difficulty": "medium",
+   "category": "people",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Luke 3:23",
+       "text": "Jesus himself, when he began to teach, was about thirty years old, being the son (as was supposed) of Joseph, the son of Heli,"
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "paul-other-name",
+   "question": "What was Paul's other name?",
+   "choices": [
+    "Saul",
+    "Simon",
+    "Silas"
+   ],
+   "answer": 0,
+   "answer_text": "Saul",
+   "ref": "Acts 13:9",
+   "quote": "Saul, who is also called Paul",
+   "spoken_answer": "Saul!",
+   "difficulty": "easy",
+   "category": "people",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Acts 13:9",
+       "text": "But Saul, who is also called Paul, filled with the Holy Spirit, fastened his eyes on him,"
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "judas-price",
+   "question": "How much was Judas paid?",
+   "choices": [
+    "30 silver pieces",
+    "10 gold coins",
+    "100 silver pieces"
+   ],
+   "answer": 0,
+   "answer_text": "30 pieces of silver",
+   "ref": "Matthew 26:15",
+   "quote": "They weighed out for him thirty pieces of silver",
+   "spoken_answer": "Thirty pieces of silver!",
+   "difficulty": "easy",
+   "category": "numbers",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Matthew 26:15",
+       "text": "and said, “What are you willing to give me, that I should deliver him to you?” They weighed out for him thirty pieces of silver."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "peter-water",
+   "question": "Besides Jesus, who walked on the water?",
+   "choices": [
+    "Peter",
+    "John",
+    "Andrew"
+   ],
+   "answer": 0,
+   "answer_text": "Peter",
+   "ref": "Matthew 14:29",
+   "quote": "Peter stepped down from the boat, and walked on the waters",
+   "spoken_answer": "Peter! Until he got scared.",
+   "difficulty": "easy",
+   "category": "miracles",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Matthew 14:29",
+       "text": "He said, “Come!” Peter stepped down from the boat, and walked on the waters to come to Jesus."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "loaves-fish",
+   "question": "How much food fed the five thousand?",
+   "choices": [
+    "5 loaves, 2 fish",
+    "7 loaves",
+    "2 loaves, 5 fish"
+   ],
+   "answer": 0,
+   "answer_text": "5 loaves and 2 fish",
+   "ref": "Matthew 14:17",
+   "quote": "We only have here five loaves and two fish",
+   "spoken_answer": "Five loaves and two fish!",
+   "difficulty": "medium",
+   "category": "miracles",
+   "status": "verified",
+   "art": "scroll",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Matthew 14:17",
+       "text": "They told him, “We only have here five loaves and two fish.”"
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "matthew-job",
+   "question": "What was Matthew's job?",
+   "choices": [
+    "Tax collector",
+    "Fisherman",
+    "Carpenter"
+   ],
+   "answer": 0,
+   "answer_text": "Tax collector",
+   "ref": "Matthew 10:3",
+   "quote": "Matthew the tax collector",
+   "spoken_answer": "A tax collector!",
+   "difficulty": "medium",
+   "category": "people",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Matthew 10:3",
+       "text": "Philip; Bartholomew; Thomas; Matthew the tax collector; James the son of Alphaeus; Lebbaeus, who was also called Thaddaeus;"
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "paul-malta",
+   "question": "On which island was Paul shipwrecked?",
+   "choices": [
+    "Malta",
+    "Cyprus",
+    "Crete"
+   ],
+   "answer": 0,
+   "answer_text": "Malta",
+   "ref": "Acts 28:1",
+   "quote": "the island was called Malta",
+   "spoken_answer": "Malta!",
+   "difficulty": "hard",
+   "category": "places",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Acts 28:1",
+       "text": "When we had escaped, then they learned that the island was called Malta."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "esther-mordecai",
+   "question": "Who raised Esther as his own daughter?",
+   "choices": [
+    "Mordecai",
+    "Haman",
+    "The king"
+   ],
+   "answer": 0,
+   "answer_text": "Mordecai",
+   "ref": "Esther 2:7",
+   "quote": "Mordecai took her for his own daughter",
+   "spoken_answer": "Mordecai! Her cousin.",
+   "difficulty": "medium",
+   "category": "people",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Esther 2:7",
+       "text": "He brought up Hadassah, that is, Esther, his uncle’s daughter; for she had neither father nor mother. The maiden was fair and beautiful; and when her father and mother were dead, Mordecai took her for his own daughter."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "ruth-naomi",
+   "question": "Who was Ruth's mother-in-law?",
+   "choices": [
+    "Naomi",
+    "Orpah",
+    "Rachel"
+   ],
+   "answer": 0,
+   "answer_text": "Naomi",
+   "ref": "Ruth 1:22",
+   "quote": "Ruth the Moabitess, her daughter-in-law",
+   "spoken_answer": "Naomi!",
+   "difficulty": "medium",
+   "category": "people",
+   "status": "verified",
+   "proof_terms": [
+    "Naomi"
+   ],
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Ruth 1:22",
+       "text": "So Naomi returned, and Ruth the Moabitess, her daughter-in-law, with her, who returned out of the country of Moab. They came to Bethlehem in the beginning of barley harvest."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "solomon-wisdom",
+   "question": "What did Solomon ask God for?",
+   "choices": [
+    "Wisdom",
+    "Riches",
+    "Long life"
+   ],
+   "answer": 0,
+   "answer_text": "Wisdom and knowledge",
+   "ref": "2 Chronicles 1:10",
+   "quote": "Now give me wisdom and knowledge",
+   "spoken_answer": "Wisdom! Not riches.",
+   "difficulty": "easy",
+   "category": "people",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "2 Chronicles 1:10",
+       "text": "Now give me wisdom and knowledge, that I may go out and come in before this people; for who can judge this great people of yours?”"
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "joseph-tunic",
+   "question": "What did Jacob make for Joseph?",
+   "choices": [
+    "A tunic",
+    "A crown",
+    "A ring"
+   ],
+   "answer": 0,
+   "answer_text": "A tunic of many colors",
+   "ref": "Genesis 37:3",
+   "quote": "he made him a tunic of many colors",
+   "spoken_answer": "A tunic of many colors!",
+   "difficulty": "easy",
+   "category": "people",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Genesis 37:3",
+       "text": "Now Israel loved Joseph more than all his children, because he was the son of his old age, and he made him a tunic of many colors."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "seventh-day",
+   "question": "On which day did God rest?",
+   "choices": [
+    "The seventh",
+    "The sixth",
+    "The first"
+   ],
+   "answer": 0,
+   "answer_text": "The seventh day",
+   "ref": "Genesis 2:2",
+   "quote": "he rested on the seventh day",
+   "spoken_answer": "The seventh day!",
+   "difficulty": "easy",
+   "category": "old-testament",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Genesis 2:2",
+       "text": "On the seventh day God finished his work which he had done; and he rested on the seventh day from all his work which he had done."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "moses-sister",
+   "question": "Who was Moses' sister?",
+   "choices": [
+    "Miriam",
+    "Martha",
+    "Deborah"
+   ],
+   "answer": 0,
+   "answer_text": "Miriam",
+   "ref": "Numbers 26:59",
+   "quote": "Aaron and Moses, and Miriam their sister",
+   "spoken_answer": "Miriam!",
+   "difficulty": "medium",
+   "category": "people",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Numbers 26:59",
+       "text": "The name of Amram’s wife was Jochebed, the daughter of Levi, who was born to Levi in Egypt. She bore to Amram Aaron and Moses, and Miriam their sister."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "babel-language",
+   "question": "What did Yahweh confuse at Babel?",
+   "choices": [
+    "Their language",
+    "Their roads",
+    "Their crops"
+   ],
+   "answer": 0,
+   "answer_text": "Their language",
+   "ref": "Genesis 11:9",
+   "quote": "Yahweh confused the language of all the earth",
+   "spoken_answer": "Their language!",
+   "difficulty": "easy",
+   "category": "old-testament",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Genesis 11:9",
+       "text": "Therefore its name was called Babel, because there Yahweh confused the language of all the earth. From there, Yahweh scattered them abroad on the surface of all the earth."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "twelve-appointed",
+   "question": "How many did Jesus appoint as apostles?",
+   "choices": [
+    "Twelve",
+    "Ten",
+    "Seven"
+   ],
+   "answer": 0,
+   "answer_text": "Twelve",
+   "ref": "Mark 3:14",
+   "quote": "He appointed twelve",
+   "spoken_answer": "Twelve!",
+   "difficulty": "easy",
+   "category": "numbers",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Mark 3:14",
+       "text": "He appointed twelve, that they might be with him, and that he might send them out to preach,"
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "born-bethlehem",
+   "question": "Where was Jesus born?",
+   "choices": [
+    "Bethlehem",
+    "Nazareth",
+    "Jerusalem"
+   ],
+   "answer": 0,
+   "answer_text": "Bethlehem of Judea",
+   "ref": "Matthew 2:1",
+   "quote": "Jesus was born in Bethlehem of Judea",
+   "spoken_answer": "Bethlehem!",
+   "difficulty": "easy",
+   "category": "places",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Matthew 2:1",
+       "text": "Now when Jesus was born in Bethlehem of Judea in the days of King Herod, behold, wise men from the east came to Jerusalem, saying,"
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "stone-rolled",
+   "question": "In Matthew, who rolled away the tomb stone?",
+   "choices": [
+    "An angel",
+    "Mary",
+    "Peter"
+   ],
+   "answer": 0,
+   "answer_text": "An angel of the Lord",
+   "ref": "Matthew 28:2",
+   "quote": "an angel of the Lord descended from the sky",
+   "spoken_answer": "An angel! Then he sat on it.",
+   "difficulty": "medium",
+   "category": "miracles",
+   "status": "verified",
+   "proof_terms": [
+    "rolled away the stone"
+   ],
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Matthew 28:2",
+       "text": "Behold, there was a great earthquake, for an angel of the Lord descended from the sky, and came and rolled away the stone from the door, and sat on it."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "gideon-army",
+   "question": "How many men did Gideon keep?",
+   "choices": [
+    "300",
+    "3000",
+    "12"
+   ],
+   "answer": 0,
+   "answer_text": "300 men",
+   "ref": "Judges 7:7",
+   "quote": "I will save you by the three hundred men who lapped",
+   "spoken_answer": "Three hundred! The ones who lapped.",
+   "difficulty": "medium",
+   "category": "numbers",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Judges 7:7",
+       "text": "Yahweh said to Gideon, “I will save you by the three hundred men who lapped, and deliver the Midianites into your hand. Let all the other people go, each to his own place.”"
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "moses-mountain",
+   "question": "How long was Moses on the mountain?",
+   "choices": [
+    "40 days",
+    "7 days",
+    "3 days"
+   ],
+   "answer": 0,
+   "answer_text": "40 days and 40 nights",
+   "ref": "Exodus 24:18",
+   "quote": "Moses was on the mountain forty days and forty nights",
+   "spoken_answer": "Forty days and forty nights!",
+   "difficulty": "medium",
+   "category": "numbers",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Exodus 24:18",
+       "text": "Moses entered into the middle of the cloud, and went up on the mountain; and Moses was on the mountain forty days and forty nights."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "forbidden-tree",
+   "question": "What was the forbidden tree called?",
+   "choices": [
+    "Good and evil",
+    "Tree of life",
+    "The fig tree"
+   ],
+   "answer": 0,
+   "answer_text": "Knowledge of good and evil",
+   "ref": "Genesis 2:17",
+   "quote": "the tree of the knowledge of good and evil",
+   "spoken_answer": "The tree of the knowledge of good and evil!",
+   "difficulty": "medium",
+   "category": "misconceptions",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Genesis 2:17",
+       "text": "but you shall not eat of the tree of the knowledge of good and evil; for in the day that you eat of it, you will surely die.”"
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "abraham-age",
+   "question": "How old was Abraham when Isaac was born?",
+   "choices": [
+    "100",
+    "75",
+    "90"
+   ],
+   "answer": 0,
+   "answer_text": "100 years old",
+   "ref": "Genesis 21:5",
+   "quote": "Abraham was one hundred years old",
+   "spoken_answer": "One hundred!",
+   "difficulty": "medium",
+   "category": "numbers",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Genesis 21:5",
+       "text": "Abraham was one hundred years old when his son, Isaac, was born to him."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "esau-stew",
+   "question": "What did Esau get for his birthright?",
+   "choices": [
+    "Bread and stew",
+    "A goat",
+    "Silver"
+   ],
+   "answer": 0,
+   "answer_text": "Bread and lentil stew",
+   "ref": "Genesis 25:34",
+   "quote": "Jacob gave Esau bread and lentil stew",
+   "spoken_answer": "Bread and lentil stew!",
+   "difficulty": "medium",
+   "category": "old-testament",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "Genesis 25:34",
+       "text": "Jacob gave Esau bread and lentil stew. He ate and drank, rose up, and went his way. So Esau despised his birthright."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  },
+  {
+   "id": "lazarus-sisters",
+   "question": "Who were Lazarus' sisters?",
+   "choices": [
+    "Mary and Martha",
+    "Ruth and Naomi",
+    "Leah and Rachel"
+   ],
+   "answer": 0,
+   "answer_text": "Mary and Martha",
+   "ref": "John 11:1",
+   "quote": "the village of Mary and her sister, Martha",
+   "spoken_answer": "Mary and Martha!",
+   "difficulty": "easy",
+   "category": "people",
+   "status": "verified",
+   "verify": {
+    "auto": {
+     "pass": true,
+     "errors": [],
+     "warnings": [],
+     "verses": [
+      {
+       "ref": "John 11:1",
+       "text": "Now a certain man was sick, Lazarus from Bethany, of the village of Mary and her sister, Martha."
+      }
+     ]
+    },
+    "note": "read against WEB; absolute claims searched"
+   }
+  }
+ ]
+}
